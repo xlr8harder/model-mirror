@@ -5,6 +5,8 @@ matching version section into the corresponding GitHub Release.
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-08-14
+
 ### Fixed
 
 - Supervised mirrors no longer crash when a completed download removes its
