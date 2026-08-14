@@ -2129,6 +2129,14 @@ def test_terminate_child_kills_after_timeout(monkeypatch):
     assert child.killed is True
 
 
+def test_terminate_child_ignores_child_that_already_exited():
+    child = FakeChild(returncode=0)
+
+    cli_module.terminate_child(child)
+
+    assert child.terminated is False
+
+
 def test_run_supervised_mirror_spawns_child_with_env(tmp_path, monkeypatch):
     spawned = {}
     args = SimpleNamespace(model="org/model", repo_type=None, stall_timeout=None)
@@ -2172,6 +2180,28 @@ def test_run_supervised_mirror_restarts_child(tmp_path, monkeypatch):
 
     assert rc == 0
     assert len(calls) == 2
+
+
+def test_run_supervised_mirror_terminates_child_when_supervision_fails(tmp_path, monkeypatch):
+    spawned = {}
+    args = SimpleNamespace(model="org/model", repo_type=None, stall_timeout=None)
+    config = Config(directory=tmp_path, stall_timeout_seconds=600)
+
+    class FakePopenChild(FakeChild):
+        def __init__(self, command, env):
+            super().__init__()
+            spawned["child"] = self
+
+    def fail_supervision(child, root, timeout, retry_limit, retry_counts):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(cli_module.subprocess, "Popen", FakePopenChild)
+    monkeypatch.setattr(cli_module, "supervise_child", fail_supervision)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        cli_module.run_supervised_mirror(["mirror", "org/model"], args, config)
+
+    assert spawned["child"].terminated is True
 
 
 def test_verify_writes_dirty_verification_state(tmp_path, capsys):

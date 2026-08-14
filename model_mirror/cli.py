@@ -790,7 +790,11 @@ def run_supervised_mirror(raw_argv: list[str], args, config: Config) -> int:
 
     while True:
         child = subprocess.Popen(command, env=env)
-        restart, returncode = supervise_child(child, root, timeout, retry_limit, retry_counts)
+        try:
+            restart, returncode = supervise_child(child, root, timeout, retry_limit, retry_counts)
+        except BaseException:
+            terminate_child(child)
+            raise
         if restart:
             continue
         return returncode
@@ -863,6 +867,8 @@ def progress_entry_updated_after(entry: ProgressEntry, cutoff: datetime) -> bool
 
 
 def terminate_child(child) -> None:
+    if child.poll() is not None:
+        return
     child.terminate()
     try:
         child.wait(timeout=30)

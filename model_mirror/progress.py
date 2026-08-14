@@ -191,9 +191,10 @@ def progress_snapshot(
 
 def progress_file_entries(root: Path, *, stall_timeout_seconds: int, now: datetime) -> list[ProgressEntry]:
     path = progress_path(root)
-    if not path.exists():
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return []
-    data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema") != PROGRESS_SCHEMA or data.get("version") != PROGRESS_VERSION:
         return []
     entries = []
@@ -219,19 +220,23 @@ def progress_file_entries(root: Path, *, stall_timeout_seconds: int, now: dateti
 def incomplete_file_entries(root: Path, *, stall_timeout_seconds: int, now: datetime) -> list[ProgressEntry]:
     entries = []
     for path in sorted(root.rglob("*.incomplete")):
-        if not path.is_file():
+        try:
+            if not path.is_file():
+                continue
+            file_stat = path.stat()
+        except FileNotFoundError:
             continue
         rel = path.relative_to(root)
         if rel.parts and rel.parts[0] in SKIP_DIRS:
             continue
-        updated = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
+        updated = datetime.fromtimestamp(file_stat.st_mtime, timezone.utc).isoformat(timespec="seconds")
         idle = idle_seconds(updated, now)
         rel_path = rel.as_posix()[: -len(".incomplete")]
         entries.append(
             ProgressEntry(
                 path=rel_path,
                 stage="partial",
-                bytes_done=path.stat().st_size,
+                bytes_done=file_stat.st_size,
                 bytes_total=None,
                 updated_at_utc=updated,
                 idle_seconds=idle,

@@ -101,6 +101,22 @@ def test_progress_snapshot_ignores_unknown_progress_file(tmp_path):
     assert progress_snapshot(tmp_path).entries == []
 
 
+def test_progress_snapshot_tolerates_progress_file_disappearing_during_read(tmp_path, monkeypatch):
+    path = progress_path(tmp_path)
+    path.parent.mkdir(parents=True)
+    path.write_text("{}\n", encoding="utf-8")
+    original_read_text = progress_module.Path.read_text
+
+    def read_after_removal(selected, *args, **kwargs):
+        if selected == path:
+            selected.unlink()
+        return original_read_text(selected, *args, **kwargs)
+
+    monkeypatch.setattr(progress_module.Path, "read_text", read_after_removal)
+
+    assert progress_snapshot(tmp_path).entries == []
+
+
 def test_progress_snapshot_falls_back_to_incomplete_files(tmp_path):
     partial = tmp_path / "model.safetensors.incomplete"
     partial.write_bytes(b"abc")
@@ -121,6 +137,25 @@ def test_progress_snapshot_falls_back_to_incomplete_files(tmp_path):
     assert snapshot.entries[0].path == "model.safetensors"
     assert snapshot.entries[0].bytes_done == 3
     assert snapshot.entries[0].stalled is False
+
+
+def test_progress_snapshot_tolerates_incomplete_file_disappearing_during_scan(tmp_path, monkeypatch):
+    partial = tmp_path / "model.safetensors.incomplete"
+    partial.write_bytes(b"abc")
+    original_stat = progress_module.Path.stat
+    stat_calls = 0
+
+    def stat_then_remove(selected, *args, **kwargs):
+        nonlocal stat_calls
+        if selected == partial:
+            stat_calls += 1
+            if stat_calls == 2:
+                selected.unlink()
+        return original_stat(selected, *args, **kwargs)
+
+    monkeypatch.setattr(progress_module.Path, "stat", stat_then_remove)
+
+    assert progress_snapshot(tmp_path).entries == []
 
 
 def test_idle_seconds_handles_invalid_and_naive_timestamps():

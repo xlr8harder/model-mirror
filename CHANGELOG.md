@@ -5,6 +5,12 @@ matching version section into the corresponding GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Supervised mirrors no longer crash when a completed download removes its
+  progress heartbeat or partial file during a status scan, and unexpected
+  supervisor failures no longer leave the mirror child running unsupervised.
+
 ## [0.3.1] - 2026-08-04
 
 ### Changed
