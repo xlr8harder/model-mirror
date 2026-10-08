@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from .checksums import load_manifest, record_is_current
+from .config import safe_repo_path
 from .hub import read_snapshot_plan
 from .payload import (
     PayloadPathError,
@@ -182,6 +183,24 @@ def select_piece_length(total_size: int) -> int:
     return min(MAX_PIECE_LENGTH, max(MIN_PIECE_LENGTH, selected))
 
 
+def torrent_root_name(repo_id: str) -> str:
+    """Return the profile-defined payload root for a Hugging Face repository."""
+    try:
+        return safe_repo_path(repo_id).name
+    except ValueError as exc:
+        raise TorrentPublicationError(f"invalid repository ID for torrent root: {repo_id!r}") from exc
+
+
+def validate_torrent_root(root: Path, descriptor: PublicationDescriptor) -> str:
+    expected = torrent_root_name(descriptor.repo_id)
+    if root.name != expected:
+        raise TorrentPublicationError(
+            f"torrent payload root mismatch: expected {expected!r} from repository ID, "
+            f"found {root.name!r}"
+        )
+    return expected
+
+
 def validate_payload_path(value: str) -> str:
     try:
         return validate_relative_payload_path(value)
@@ -216,9 +235,10 @@ def create_hybrid_metainfo(
     libtorrent_module=None,
 ) -> HybridMetainfo:
     lt = libtorrent_module or load_libtorrent()
+    root_name = validate_torrent_root(root, descriptor)
     storage = lt.file_storage()
     for item in descriptor.files:
-        storage.add_file(f"{root.name}/{item.path}", item.size)
+        storage.add_file(f"{root_name}/{item.path}", item.size)
     creator = lt.create_torrent(storage, descriptor.piece_length, 0)
     lt.set_piece_hashes(creator, str(root.parent))
     metainfo_tree = creator.generate()
@@ -236,6 +256,7 @@ def create_hybrid_metainfo_from_coverage(
 ) -> HybridMetainfo:
     """Build hybrid metainfo from verified coverage without reading payload bytes."""
     lt = libtorrent_module or load_libtorrent()
+    root_name = validate_torrent_root(root, descriptor)
     validate_coverage_for_descriptor(root, descriptor, coverage)
 
     v1_pieces = bytearray()
@@ -262,7 +283,7 @@ def create_hybrid_metainfo_from_coverage(
             b"file tree": file_tree,
             b"files": hybrid_v1_files(descriptor),
             b"meta version": 2,
-            b"name": root.name.encode("utf-8"),
+            b"name": root_name.encode("utf-8"),
             b"piece length": descriptor.piece_length,
             b"pieces": bytes(v1_pieces),
             DESCRIPTOR_INFO_KEY: descriptor.bencode_value(),

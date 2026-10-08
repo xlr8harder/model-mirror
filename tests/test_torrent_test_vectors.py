@@ -6,12 +6,11 @@ from pathlib import Path
 import libtorrent as lt
 import pytest
 
-from model_mirror.torrent import (
-    PublicationDescriptor,
-    TorrentPayloadFile,
-    create_hybrid_metainfo_from_coverage,
-)
-from model_mirror.torrent_coverage import TorrentCoverage, TorrentCoverageFile
+from model_mirror.checksums import write_checksums
+from model_mirror.hub import HubFile, HubSnapshot, write_snapshot_plan
+from model_mirror.state import VerificationState, write_verification_state
+from model_mirror.torrent import build_publication_descriptor, create_hybrid_metainfo_from_coverage
+from model_mirror.torrent_coverage import load_coverage, upgrade_coverage
 from model_mirror.torrent_hashes import TorrentFileHasher
 
 
@@ -49,13 +48,7 @@ def test_published_torrent_profile_vector(vector_path, tmp_path):
         (row["path"] for row in file_values), key=lambda value: value.encode("utf-8")
     )
 
-    descriptor_files = []
-    coverage = TorrentCoverage(
-        repo_id=snapshot["repo_id"],
-        repo_type=snapshot["repo_type"],
-        resolved_commit=snapshot["resolved_commit"],
-        piece_length=vector["expected"]["piece_length"],
-    )
+    snapshot_files = []
     multifile = len(file_values) > 1
     for row in file_values:
         payload = payload_from_recipe(row["content"])
@@ -71,19 +64,17 @@ def test_published_torrent_profile_vector(vector_path, tmp_path):
         assert row["lfs_sha256"] in {None, sha256}
         assert row["blob_id"] in {None, blob_sha1}
 
-        descriptor_files.append(
-            TorrentPayloadFile(
+        snapshot_files.append(
+            HubFile(
                 path=row["path"],
                 size=row["size"],
-                sha256=sha256,
-                git_blob_sha1=blob_sha1,
                 lfs_sha256=row["lfs_sha256"],
                 blob_id=row["blob_id"],
             )
         )
         hasher = TorrentFileHasher(
             expected_size=len(payload),
-            piece_length=coverage.piece_length,
+            piece_length=vector["expected"]["piece_length"],
             pad_v1_tail=multifile,
         )
         hasher.update(payload)
@@ -94,26 +85,36 @@ def test_published_torrent_profile_vector(vector_path, tmp_path):
             "v2_file_root": hashes.v2_file_root.hex() if hashes.v2_file_root is not None else None,
         }
         assert actual_hashes == row["torrent_hashes"]
-        coverage.files[row["path"]] = TorrentCoverageFile(
-            path=row["path"],
-            size=row["size"],
-            mtime_ns=stat.st_mtime_ns,
-            sha256=sha256,
-            git_blob_sha1=blob_sha1,
-            lfs_sha256=row["lfs_sha256"],
-            blob_id=row["blob_id"],
-            v1_piece_hashes=tuple(actual_hashes["v1_piece_hashes"]),
-            v2_piece_hashes=tuple(actual_hashes["v2_piece_hashes"]),
-            v2_file_root=actual_hashes["v2_file_root"],
-        )
 
-    descriptor = PublicationDescriptor(
+    write_checksums(root)
+    hub_snapshot = HubSnapshot(
+        snapshot["repo_id"],
+        snapshot["repo_type"],
+        "main",
+        snapshot["resolved_commit"],
+        snapshot_files,
+    )
+    write_snapshot_plan(root, hub_snapshot)
+    write_verification_state(
+        root,
+        VerificationState(
+            status="clean",
+            repo_id=snapshot["repo_id"],
+            repo_type=snapshot["repo_type"],
+            resolved_commit=snapshot["resolved_commit"],
+            upstream_commit=snapshot["resolved_commit"],
+            upstream_status="current",
+        ),
+    )
+    descriptor = build_publication_descriptor(
+        root,
         repo_id=snapshot["repo_id"],
         repo_type=snapshot["repo_type"],
-        resolved_commit=snapshot["resolved_commit"],
-        piece_length=coverage.piece_length,
-        files=tuple(descriptor_files),
     )
+    assert descriptor.piece_length == vector["expected"]["piece_length"]
+    coverage_result = upgrade_coverage(root, hub_snapshot)
+    coverage = load_coverage(coverage_result.path)
+    assert coverage_result.complete and coverage is not None
     artifact = create_hybrid_metainfo_from_coverage(root, descriptor, coverage)
     expected = vector["expected"]
     assert bytes(lt.bencode(descriptor.bencode_value())).hex() == expected["descriptor_bencode_hex"]

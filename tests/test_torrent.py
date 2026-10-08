@@ -26,7 +26,9 @@ from model_mirror.torrent import (
     optional_hex,
     require_hex,
     select_piece_length,
+    torrent_root_name,
     validate_payload_path,
+    validate_torrent_root,
     verified_seed_params,
     validate_coverage_for_descriptor,
 )
@@ -139,6 +141,18 @@ def test_commit_is_part_of_torrent_identity(tmp_path):
 
     assert first_artifact.infohash_v1 != second_artifact.infohash_v1
     assert first_artifact.infohash_v2 != second_artifact.infohash_v2
+
+
+def test_torrent_root_name_is_derived_from_repository_identity(tmp_path):
+    root = prepared_archive(tmp_path)
+    descriptor = build_publication_descriptor(root, repo_id="org/model", repo_type="model")
+
+    assert torrent_root_name("org/model") == "model"
+    assert validate_torrent_root(root, descriptor) == "model"
+    with pytest.raises(TorrentPublicationError, match="invalid repository ID"):
+        torrent_root_name("org/../model")
+    with pytest.raises(TorrentPublicationError, match="expected 'model'.*found 'renamed'"):
+        validate_torrent_root(root.with_name("renamed"), descriptor)
 
 
 @pytest.mark.parametrize(

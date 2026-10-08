@@ -100,7 +100,9 @@ are normative.
   descriptor bytes. The same snapshot and profile MUST produce the same
   infohashes. Timestamps, publisher identity, local paths, trackers, web seeds,
   and runtime state MUST NOT affect those infohashes. An identity-affecting
-  algorithm change MUST use a new profile version.
+  algorithm change MUST use a new profile version. Profile `hybrid-v1-v2-1`
+  defines the torrent payload root as the final segment of the canonical
+  repository ID; it MUST NOT be derived from an arbitrary local directory name.
 
 - **REQ-04 — Protocol identity:** Initial publications SHOULD be hybrid
   BitTorrent v1/v2 torrents and MUST record both infohashes. Model-mirror SHOULD

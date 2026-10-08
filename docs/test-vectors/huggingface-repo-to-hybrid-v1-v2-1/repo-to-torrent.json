@@ -1,0 +1,105 @@
+{
+  "schema": "model-mirror-huggingface-torrent-test-vector",
+  "version": 1,
+  "profile": "hybrid-v1-v2-1",
+  "description": "Self-contained Hugging Face repository metadata to model-mirror torrent mapping.",
+  "source": {
+    "provider": "huggingface",
+    "repo_id": "model-mirror-fixtures/alignment-model",
+    "repo_type": "model",
+    "requested_revision": "refs/heads/main",
+    "repo_info": {
+      "sha": "89abcdef0123456789abcdef0123456789abcdef",
+      "siblings": [
+        {
+          "rfilename": "weights/model.bin",
+          "size": 1048609,
+          "blob_id": "08eadf3054c0a1ac97787ef4070d93be1d71874f",
+          "lfs": {
+            "sha256": "2565d9dccd0f24225bef1e9adea31748e78d1ec50b628214c991ac88f01a72cf"
+          }
+        },
+        {
+          "rfilename": "unicode/配置.json",
+          "size": 43,
+          "blob_id": "b06838ebb8b46152bc33a5ca23150b0a1a1f5d36",
+          "lfs": null
+        },
+        {
+          "rfilename": "README.md",
+          "size": 60,
+          "blob_id": "e97b1fa23f8f3f89b49db2b201c3b3c17891dd71",
+          "lfs": null
+        }
+      ]
+    }
+  },
+  "payloads": [
+    {
+      "path": "README.md",
+      "content": {
+        "kind": "utf8",
+        "value": "# Alignment fixture\n\nSynthetic Hugging Face mapping vector.\n"
+      }
+    },
+    {
+      "path": "unicode/配置.json",
+      "content": {
+        "kind": "utf8",
+        "value": "{\"architecture\":\"fixture\",\"量化\":\"none\"}\n"
+      }
+    },
+    {
+      "path": "weights/model.bin",
+      "content": {
+        "kind": "repeat-hex",
+        "pattern": "a55a00112233445566778899deadbeef",
+        "length": 1048609
+      }
+    }
+  ],
+  "expected": {
+    "torrent_root_name": "alignment-model",
+    "snapshot_json": "{\n  \"files\": [\n    {\n      \"blob_id\": \"08eadf3054c0a1ac97787ef4070d93be1d71874f\",\n      \"lfs_sha256\": \"2565d9dccd0f24225bef1e9adea31748e78d1ec50b628214c991ac88f01a72cf\",\n      \"path\": \"weights/model.bin\",\n      \"size\": 1048609\n    },\n    {\n      \"blob_id\": \"b06838ebb8b46152bc33a5ca23150b0a1a1f5d36\",\n      \"lfs_sha256\": null,\n      \"path\": \"unicode/\\u914d\\u7f6e.json\",\n      \"size\": 43\n    },\n    {\n      \"blob_id\": \"e97b1fa23f8f3f89b49db2b201c3b3c17891dd71\",\n      \"lfs_sha256\": null,\n      \"path\": \"README.md\",\n      \"size\": 60\n    }\n  ],\n  \"repo_id\": \"model-mirror-fixtures/alignment-model\",\n  \"repo_type\": \"model\",\n  \"requested_revision\": \"refs/heads/main\",\n  \"resolved_commit\": \"89abcdef0123456789abcdef0123456789abcdef\",\n  \"schema\": \"model-mirror-snapshot\",\n  \"version\": 1\n}\n",
+    "publication_descriptor": {
+      "schema": "model-mirror-publication",
+      "version": 1,
+      "profile": "hybrid-v1-v2-1",
+      "provider": "huggingface",
+      "repo_id": "model-mirror-fixtures/alignment-model",
+      "repo_type": "model",
+      "resolved_commit": "89abcdef0123456789abcdef0123456789abcdef",
+      "piece_length": 1048576,
+      "files": [
+        {
+          "path": "README.md",
+          "size": 60,
+          "sha256": "c69b3650c3a7fedb76d8439d70a2d53ace80808be9a061cf1d8f4fddefbf7b72",
+          "git_blob_sha1": "e97b1fa23f8f3f89b49db2b201c3b3c17891dd71",
+          "blob_id": "e97b1fa23f8f3f89b49db2b201c3b3c17891dd71"
+        },
+        {
+          "path": "unicode/配置.json",
+          "size": 43,
+          "sha256": "65a5cb5b1de27d962f79faae6344f5a278179882e1b55d2ffacdea79b0532747",
+          "git_blob_sha1": "b06838ebb8b46152bc33a5ca23150b0a1a1f5d36",
+          "blob_id": "b06838ebb8b46152bc33a5ca23150b0a1a1f5d36"
+        },
+        {
+          "path": "weights/model.bin",
+          "size": 1048609,
+          "sha256": "2565d9dccd0f24225bef1e9adea31748e78d1ec50b628214c991ac88f01a72cf",
+          "git_blob_sha1": "66c5b59deb6e23c56fc1f1c08c2203c8bcfcc081",
+          "lfs_sha256": "2565d9dccd0f24225bef1e9adea31748e78d1ec50b628214c991ac88f01a72cf",
+          "blob_id": "08eadf3054c0a1ac97787ef4070d93be1d71874f"
+        }
+      ]
+    },
+    "descriptor_bencode_hex": "64353a66696c65736c64373a626c6f625f696434303a6539376231666132336638663366383962343964623262323031633362336331373839316464373131333a6769745f626c6f625f7368613134303a65393762316661323366386633663839623439646232623230316333623363313738393164643731343a70617468393a524541444d452e6d64363a73686132353636343a63363962333635306333613766656462373664383433396437306132643533616365383038303862653961303631636631643866346664646566626637623732343a73697a65693630656564373a626c6f625f696434303a6230363833386562623862343631353262633333613563613233313530623061316131663564333631333a6769745f626c6f625f7368613134303a62303638333865626238623436313532626333336135636132333135306230613161316635643336343a7061746831393a756e69636f64652fe9858de7bdae2e6a736f6e363a73686132353636343a36356135636235623164653237643936326637396661616536333434663561323738313739383832653162353564326666616364656137396230353332373437343a73697a65693433656564373a626c6f625f696434303a3038656164663330353463306131616339373738376566343037306439336265316437313837346631333a6769745f626c6f625f7368613134303a3636633562353964656236653233633536666331663163303863323230336338626366636330383131303a6c66735f73686132353636343a32353635643964636364306632343232356265663165396164656133313734386537386431656335306236323832313463393931616338386630316137326366343a7061746831373a776569676874732f6d6f64656c2e62696e363a73686132353636343a32353635643964636364306632343232356265663165396164656133313734386537386431656335306236323832313463393931616338386630316137326366343a73697a65693130343836303965656531323a70696563655f6c656e677468693130343835373665373a70726f66696c6531343a6879627269642d76312d76322d31383a70726f766964657231313a68756767696e6766616365373a7265706f5f696433373a6d6f64656c2d6d6972726f722d66697874757265732f616c69676e6d656e742d6d6f64656c393a7265706f5f74797065353a6d6f64656c31353a7265736f6c7665645f636f6d6d697434303a38396162636465663031323334353637383961626364656630313233343536373839616263646566363a736368656d6132343a6d6f64656c2d6d6972726f722d7075626c69636174696f6e373a76657273696f6e69316565",
+    "descriptor_sha256": "53d4dd2703d50c1e04311f7b6cda75abed92e9023ce6ba2b0bd17175a3875b1e",
+    "metainfo_base64": "ZDQ6aW5mb2Q5OmZpbGUgdHJlZWQ5OlJFQURNRS5tZGQwOmQ2Omxlbmd0aGk2MGUxMTpwaWVjZXMgcm9vdDMyOsabNlDDp/7bdthDnXCi1TrOgICL6aBhzx2PT93vv3tyZWU3OnVuaWNvZGVkMTE66YWN572uLmpzb25kMDpkNjpsZW5ndGhpNDNlMTE6cGllY2VzIHJvb3QzMjplpctbHeJ9li95+q5jRPWieBeYguG1XS/6zep5sFMnR2VlZTc6d2VpZ2h0c2Q5Om1vZGVsLmJpbmQwOmQ2Omxlbmd0aGkxMDQ4NjA5ZTExOnBpZWNlcyByb290MzI6bgjXCNHv0TqwLIBBvSsfYkcZMmUO08AFc1Kg8RWUNIZlZWVlNTpmaWxlc2xkNjpsZW5ndGhpNjBlNDpwYXRobDk6UkVBRE1FLm1kZWVkNDphdHRyMTpwNjpsZW5ndGhpMTA0ODUxNmU0OnBhdGhsNDoucGFkNzoxMDQ4NTE2ZWVkNjpsZW5ndGhpNDNlNDpwYXRobDc6dW5pY29kZTExOumFjee9ri5qc29uZWVkNDphdHRyMTpwNjpsZW5ndGhpMTA0ODUzM2U0OnBhdGhsNDoucGFkNzoxMDQ4NTMzZWVkNjpsZW5ndGhpMTA0ODYwOWU0OnBhdGhsNzp3ZWlnaHRzOTptb2RlbC5iaW5lZWQ0OmF0dHIxOnA2Omxlbmd0aGkxMDQ4NTQzZTQ6cGF0aGw0Oi5wYWQ3OjEwNDg1NDNlZWUxMjptZXRhIHZlcnNpb25pMmU0Om5hbWUxNTphbGlnbm1lbnQtbW9kZWwxMjpwaWVjZSBsZW5ndGhpMTA0ODU3NmU2OnBpZWNlczgwOrwQliIyJRKDPohIcfWQxbqHSro5cOBM8Ogfzo8VZ6Y4usyjTI9Mhw7Db6CA36muQy7ysRu1dDLtA9Fe9GKnzzGUsqNRtXfLtLPG531JT57sMTQ6eC1tb2RlbC1taXJyb3JkNTpmaWxlc2xkNzpibG9iX2lkNDA6ZTk3YjFmYTIzZjhmM2Y4OWI0OWRiMmIyMDFjM2IzYzE3ODkxZGQ3MTEzOmdpdF9ibG9iX3NoYTE0MDplOTdiMWZhMjNmOGYzZjg5YjQ5ZGIyYjIwMWMzYjNjMTc4OTFkZDcxNDpwYXRoOTpSRUFETUUubWQ2OnNoYTI1NjY0OmM2OWIzNjUwYzNhN2ZlZGI3NmQ4NDM5ZDcwYTJkNTNhY2U4MDgwOGJlOWEwNjFjZjFkOGY0ZmRkZWZiZjdiNzI0OnNpemVpNjBlZWQ3OmJsb2JfaWQ0MDpiMDY4MzhlYmI4YjQ2MTUyYmMzM2E1Y2EyMzE1MGIwYTFhMWY1ZDM2MTM6Z2l0X2Jsb2Jfc2hhMTQwOmIwNjgzOGViYjhiNDYxNTJiYzMzYTVjYTIzMTUwYjBhMWExZjVkMzY0OnBhdGgxOTp1bmljb2RlL+mFjee9ri5qc29uNjpzaGEyNTY2NDo2NWE1Y2I1YjFkZTI3ZDk2MmY3OWZhYWU2MzQ0ZjVhMjc4MTc5ODgyZTFiNTVkMmZmYWNkZWE3OWIwNTMyNzQ3NDpzaXplaTQzZWVkNzpibG9iX2lkNDA6MDhlYWRmMzA1NGMwYTFhYzk3Nzg3ZWY0MDcwZDkzYmUxZDcxODc0ZjEzOmdpdF9ibG9iX3NoYTE0MDo2NmM1YjU5ZGViNmUyM2M1NmZjMWYxYzA4YzIyMDNjOGJjZmNjMDgxMTA6bGZzX3NoYTI1NjY0OjI1NjVkOWRjY2QwZjI0MjI1YmVmMWU5YWRlYTMxNzQ4ZTc4ZDFlYzUwYjYyODIxNGM5OTFhYzg4ZjAxYTcyY2Y0OnBhdGgxNzp3ZWlnaHRzL21vZGVsLmJpbjY6c2hhMjU2NjQ6MjU2NWQ5ZGNjZDBmMjQyMjViZWYxZTlhZGVhMzE3NDhlNzhkMWVjNTBiNjI4MjE0Yzk5MWFjODhmMDFhNzJjZjQ6c2l6ZWkxMDQ4NjA5ZWVlMTI6cGllY2VfbGVuZ3RoaTEwNDg1NzZlNzpwcm9maWxlMTQ6aHlicmlkLXYxLXYyLTE4OnByb3ZpZGVyMTE6aHVnZ2luZ2ZhY2U3OnJlcG9faWQzNzptb2RlbC1taXJyb3ItZml4dHVyZXMvYWxpZ25tZW50LW1vZGVsOTpyZXBvX3R5cGU1Om1vZGVsMTU6cmVzb2x2ZWRfY29tbWl0NDA6ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjY6c2NoZW1hMjQ6bW9kZWwtbWlycm9yLXB1YmxpY2F0aW9uNzp2ZXJzaW9uaTFlZWUxMjpwaWVjZSBsYXllcnNkMzI6bgjXCNHv0TqwLIBBvSsfYkcZMmUO08AFc1Kg8RWUNIY2NDqkXNQpYbeXw1lAOHwAD48a3Vt8MNCFtb17iJ2FVPfCORvrG3HHulAjw1rJrJeoF+ialIeFZHIcEEQRWlN3jhlTZWU=",
+    "metainfo_sha256": "1f33f69ebe574209af5acec74ad57ba5c63b34552c19b00c2e73a004c254df4e",
+    "infohash_v1": "0b83043957ca324080d596cdb5fd7c8f77c76862",
+    "infohash_v2": "8dc56108023b702b531c4df011981be55b22e01035207ee71d6cd249290cc14d"
+  }
+}

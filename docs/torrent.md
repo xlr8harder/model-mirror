@@ -31,7 +31,9 @@ URI and external-client data location, and creates a persistent fence that
 prevents the canonical archive from moving to another commit.
 
 The current publication profile is `hybrid-v1-v2-1`. The profile deterministically
-fixes file order, piece sizing, padding, and descriptor encoding. A future
+fixes file order, piece sizing, padding, descriptor encoding, and the torrent
+payload root. For Hugging Face repositories, the root name is the final segment
+of the canonical repository ID: `owner/model` maps to `model`. A future
 identity-affecting algorithm change will use a new profile rather than silently
 changing an existing swarm.
 

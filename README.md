@@ -198,7 +198,7 @@ status behavior.
 - [Torrent Requirements](https://github.com/xlr8harder/model-mirror/blob/main/docs/torrent-distribution-requirements.md):
   normative identity, safety, and compatibility requirements
 - [Torrent Test Vectors](https://github.com/xlr8harder/model-mirror/blob/main/docs/torrent-test-vectors.md):
-  portable known-answer fixtures for independent torrent implementations
+  self-contained profile and Hugging Face mapping fixtures for independent implementations
 
 ## Installation Updates
 

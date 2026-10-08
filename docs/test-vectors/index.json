@@ -1,0 +1,27 @@
+{
+  "schema": "model-mirror-test-vector-index",
+  "version": 1,
+  "suites": [
+    {
+      "name": "hybrid-v1-v2-1",
+      "kind": "publication-profile",
+      "profile": "hybrid-v1-v2-1",
+      "path": "hybrid-v1-v2-1",
+      "schema": "model-mirror-torrent-test-vector",
+      "vectors": [
+        "multi-file.json",
+        "single-file.json"
+      ]
+    },
+    {
+      "name": "huggingface-repo-to-hybrid-v1-v2-1",
+      "kind": "provider-mapping",
+      "profile": "hybrid-v1-v2-1",
+      "path": "huggingface-repo-to-hybrid-v1-v2-1",
+      "schema": "model-mirror-huggingface-torrent-test-vector",
+      "vectors": [
+        "repo-to-torrent.json"
+      ]
+    }
+  ]
+}
