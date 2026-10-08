@@ -5,6 +5,12 @@ matching version section into the corresponding GitHub Release.
 
 ## [Unreleased]
 
+### Added
+
+- Added portable `hybrid-v1-v2-1` torrent publication test vectors with
+  deterministic payload recipes, per-file piece and Merkle hashes, canonical
+  metainfo, BTIH, and BTMH for cross-implementation compatibility testing.
+
 ## [0.3.2] - 2026-08-14
 
 ### Fixed

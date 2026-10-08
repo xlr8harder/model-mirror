@@ -197,6 +197,8 @@ status behavior.
   publication, seeding, recovery, external clients, trust, and lifecycle
 - [Torrent Requirements](https://github.com/xlr8harder/model-mirror/blob/main/docs/torrent-distribution-requirements.md):
   normative identity, safety, and compatibility requirements
+- [Torrent Test Vectors](https://github.com/xlr8harder/model-mirror/blob/main/docs/torrent-test-vectors.md):
+  portable known-answer fixtures for independent torrent implementations
 
 ## Installation Updates
 

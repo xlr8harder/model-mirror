@@ -40,6 +40,11 @@ private verification directory. A canonical descriptor inside the torrent's
 hashed `info` dictionary carries repository identity, resolved commit, paths,
 sizes, and content hashes.
 
+Portable known-answer fixtures for independent implementations are documented
+in [Torrent Publication Test Vectors](torrent-test-vectors.md). The committed
+vectors fix canonical descriptor and metainfo bytes, per-file hashes, BTIH, and
+BTMH for the current profile.
+
 ## Create Or Publish
 
 ```bash
